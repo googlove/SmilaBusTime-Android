@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "LiveBusLocation": {
+      "title": "LiveBusLocation",
+      "description": "Real-time bus geolocation shared by an authenticated passenger riding a numbered bus in Smila.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID who owns this live beacon."
+        },
+        "busNumber": {
+          "type": "integer",
+          "description": "Numeric bus route number (1 to 9999) entered by the passenger."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "WGS-84 latitude coordinate (-90.0 to 90.0)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "WGS-84 longitude coordinate (-180.0 to 180.0)."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Visibility scope of the shared live bus beacon."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the passenger is currently broadcasting their bus location."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional non-PII short label for the passenger (1 to 40 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) when sharing started."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp()) of the most recent GPS fix."
+        }
+      },
+      "required": [
+        "userId",
+        "busNumber",
+        "latitude",
+        "longitude",
+        "visibility",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/live_bus_locations/{userId}": {
+      "schema": {
+        "$ref": "#/entities/LiveBusLocation"
+      },
+      "description": "Active real-time bus location beacons keyed by the broadcasting user's UID."
+    }
+  }
+}

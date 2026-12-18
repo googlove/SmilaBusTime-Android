@@ -2,23 +2,42 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// SmilaBus Brand Colors
-val BusBluePrimary = Color(0xFF007DD6)
-val BusBlueDark = Color(0xFF005A9C)
-val BusBlueLight = Color(0xFFE0F2FE)
+// Brand & Accent Tokens
+val BusBluePrimary = Color(0xFF0A84FF)
+val BusBlueDeep = Color(0xFF0060C7)
+val BusCyanGlow = Color(0xFF32D2FF)
+val BusIndigoGlow = Color(0xFF5E5CE6)
 
 val AccentGold = Color(0xFFF59E0B)
-val AccentGoldLight = Color(0xFFFEF3C7)
+val AccentGoldSoft = Color(0xFFFFD166)
+val LiveEmerald = Color(0xFF10B981)
+val LiveEmeraldDark = Color(0xFF34D399)
+val AlertRose = Color(0xFFEF4444)
 
-val PrimaryDark = Color(0xFF38BDF8)
-val OnPrimaryDark = Color(0xFF003258)
-val PrimaryContainerDark = Color(0xFF00497D)
-val OnPrimaryContainerDark = Color(0xFFD1E4FF)
+// Light Mode Liquid Glass Palette
+val LightBgBase = Color(0xFFEAF2FC)
+val LightBgTopOrb = Color(0xFF93D5FF)
+val LightBgMidOrb = Color(0xFFC4B5FD)
+val LightBgBottomOrb = Color(0xFF99F6E4)
 
-val BackgroundDark = Color(0xFF0F172A)
-val SurfaceDark = Color(0xFF1E293B)
-val SurfaceVariantDark = Color(0xFF334155)
+val LightGlassSurface = Color(0xB8FFFFFF)        // ~72% translucent white
+val LightGlassSurfaceStrong = Color(0xDCFFFFFF)  // ~86% translucent white
+val LightGlassSurfaceSubtle = Color(0x7AFFFFFF)  // ~48% translucent white
+val LightGlassBorderTop = Color(0xF2FFFFFF)
+val LightGlassBorderBottom = Color(0x5294B8E8)
+val LightOnSurface = Color(0xFF0F172A)
+val LightOnSurfaceMuted = Color(0xFF475569)
 
-val BackgroundLight = Color(0xFFF8FAFC)
-val SurfaceLight = Color(0xFFFFFFFF)
-val SurfaceVariantLight = Color(0xFFF1F5F9)
+// Dark Mode Liquid Glass Palette
+val DarkBgBase = Color(0xFF070D1A)
+val DarkBgTopOrb = Color(0xFF0C4A6E)
+val DarkBgMidOrb = Color(0xFF312E81)
+val DarkBgBottomOrb = Color(0xFF0F3D3E)
+
+val DarkGlassSurface = Color(0x8A17233A)         // ~54% translucent deep glass
+val DarkGlassSurfaceStrong = Color(0xB81E2D4A)   // ~72% translucent deep glass
+val DarkGlassSurfaceSubtle = Color(0x591E293B)   // ~35% translucent deep glass
+val DarkGlassBorderTop = Color(0x5CFFFFFF)
+val DarkGlassBorderBottom = Color(0x1F60A5FA)
+val DarkOnSurface = Color(0xFFF1F5F9)
+val DarkOnSurfaceMuted = Color(0xFF94A3B8)

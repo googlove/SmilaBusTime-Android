@@ -1,42 +1,41 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.AccessTime
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.data.models.BusRoute
 import com.example.data.models.NextDepartureInfo
 import com.example.ui.theme.AccentGold
+import com.example.ui.theme.BusBluePrimary
+import com.example.ui.theme.LocalGlassPalette
 
-fun parseHexColor(colorStr: String?, defaultColor: Color = Color(0xFF007DD6)): Color {
+fun parseHexColor(colorStr: String?, defaultColor: Color = BusBluePrimary): Color {
     if (colorStr.isNullOrBlank()) return defaultColor
     return try {
         val clean = colorStr.trim().removePrefix("#")
         val longVal = clean.toLong(16)
-        if (clean.length == 6) {
-            Color(0xFF000000 or longVal)
-        } else if (clean.length == 8) {
-            Color(longVal)
-        } else {
-            defaultColor
+        when (clean.length) {
+            6 -> Color(0xFF000000 or longVal)
+            8 -> Color(longVal)
+            else -> defaultColor
         }
-    } catch (e: Exception) {
+    } catch (_: Exception) {
         defaultColor
     }
 }
@@ -46,151 +45,183 @@ fun BusCard(
     bus: BusRoute,
     nextDeparture: NextDepartureInfo?,
     isFavorite: Boolean,
+    isSelected: Boolean = false,
     onToggleFavorite: () -> Unit,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val routeColor = parseHexColor(bus.color)
+    val glass = LocalGlassPalette.current
 
-    Card(
+    LiquidGlassCard(
+        strong = isSelected,
+        tintOverlay = if (isSelected) BusBluePrimary.copy(alpha = if (glass.isDark) 0.16f else 0.08f) else Color.Transparent,
+        onClick = onClick,
+        contentPadding = PaddingValues(14.dp),
         modifier = modifier
             .fillMaxWidth()
             .testTag("bus_card_${bus.number}")
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+            // Bus Number Luminous Badge
+            Box(
+                modifier = Modifier
+                    .widthIn(min = 58.dp)
+                    .height(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        Brush.linearGradient(
+                            listOf(routeColor, routeColor.copy(alpha = 0.80f))
+                        )
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = Color.White.copy(alpha = 0.45f),
+                        shape = RoundedCornerShape(14.dp)
+                    )
+                    .padding(horizontal = 10.dp),
+                contentAlignment = Alignment.Center
             ) {
-                // Bus Number Badge
-                Box(
-                    modifier = Modifier
-                        .size(width = 56.dp, height = 44.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(routeColor),
-                    contentAlignment = Alignment.Center
+                Text(
+                    text = "№${bus.number}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+
+            // Route Metadata & Title
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "№${bus.number}",
-                        color = Color.White,
-                        fontWeight = FontWeight.ExtraBold,
-                        fontSize = 17.sp
+                        text = if (bus.isUrban) "Міський" else "Приміський",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                    ) {
+                        Text(
+                            text = bus.fare,
+                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = bus.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
 
-                // Route Title and Type
-                Column(modifier = Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+            // Favorite Button (48.dp touch target)
+            IconButton(
+                onClick = onToggleFavorite,
+                modifier = Modifier.testTag("fav_btn_${bus.number}")
+            ) {
+                Icon(
+                    imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                    contentDescription = if (isFavorite) "Видалити з обраного" else "Додати в обране",
+                    tint = if (isFavorite) AccentGold else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // Next Departure Glass Pill — structured cleanly so time and stop NEVER collide
+        val isSoon = nextDeparture != null && nextDeparture.diffMinutes <= 15
+        val pillBg = when {
+            isSoon -> glass.liveContainer
+            nextDeparture != null -> glass.glassSurfaceSubtle
+            else -> glass.glassSurfaceSubtle.copy(alpha = 0.45f)
+        }
+        val primaryTextColor = if (isSoon) glass.liveOnContainer else MaterialTheme.colorScheme.onSurface
+
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = pillBg,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.AccessTime,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = if (isSoon) glass.liveTint else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (nextDeparture != null) {
+                    val diffLabel = when {
+                        nextDeparture.diffMinutes <= 0 -> "зараз"
+                        nextDeparture.diffMinutes < 60 -> "через ${nextDeparture.diffMinutes} хв"
+                        else -> {
+                            val h = nextDeparture.diffMinutes / 60
+                            val m = nextDeparture.diffMinutes % 60
+                            if (m == 0) "через $h год" else "через $h год $m хв"
+                        }
+                    }
+
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (bus.isUrban) "🏙️ Міський" else "🌄 Приміський",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = "О ${nextDeparture.timeFormatted} • $diffLabel",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = primaryTextColor,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                        ) {
+                        if (nextDeparture.stopName.isNotBlank()) {
                             Text(
-                                text = bus.fare,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                text = nextDeparture.stopName,
                                 style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
-                    Text(
-                        text = bus.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                // Favorite Toggle Button
-                IconButton(
-                    onClick = onToggleFavorite,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("fav_btn_${bus.number}")
-                ) {
-                    Icon(
-                        imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                        contentDescription = if (isFavorite) "Видалити з обраного" else "Додати в обране",
-                        tint = if (isFavorite) AccentGold else MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Next Departure Status Banner
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = if (nextDeparture != null) {
-                    if (nextDeparture.diffMinutes <= 15) Color(0xFFDCFCE7) else MaterialTheme.colorScheme.surfaceVariant
                 } else {
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.AccessTime,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                        tint = if (nextDeparture != null && nextDeparture.diffMinutes <= 15) {
-                            Color(0xFF15803D)
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
+                    Text(
+                        text = "На сьогодні рейсів більше немає",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    if (nextDeparture != null) {
-                        Text(
-                            text = "Наступний о ${nextDeparture.timeFormatted} (${if (nextDeparture.diffMinutes <= 0) "зараз" else "через ${nextDeparture.diffMinutes} хв"})",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (nextDeparture.diffMinutes <= 15) Color(0xFF166534) else MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                        Text(
-                            text = nextDeparture.stopName,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        Text(
-                            text = "На сьогодні рейсів більше немає",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
             }
         }

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SmilaBus Live Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body, #map {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #e2ecf8;
+    }
+    body.dark, body.dark #map {
+      background: #0b1324;
+    }
+    .leaflet-control-attribution {
+      font-size: 9px !important;
+      background: rgba(255, 255, 255, 0.65) !important;
+      backdrop-filter: blur(8px);
+      border-radius: 8px 0 0 0;
+    }
+    body.dark .leaflet-control-attribution {
+      background: rgba(15, 23, 42, 0.72) !important;
+      color: #94a3b8 !important;
+    }
+    body.dark .leaflet-control-attribution a {
+      color: #38bdf8 !important;
+    }
+    .bus-marker-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translate(-50%, -100%);
+    }
+    .bus-pulse {
+      position: absolute;
+      bottom: -5px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(10, 132, 255, 0.35);
+      animation: pulse 2s ease-out infinite;
+    }
+    .bus-marker-wrap.is-me .bus-pulse {
+      background: rgba(16, 185, 129, 0.42);
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+    .bus-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(10, 132, 255, 0.92), rgba(0, 96, 199, 0.94));
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 0.2px;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 16px rgba(0, 82, 180, 0.38);
+      white-space: nowrap;
+    }
+    .bus-marker-wrap.is-me .bus-pill {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.95), rgba(5, 150, 105, 0.96));
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.42);
+    }
+    .bus-tip {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 7px solid rgba(0, 96, 199, 0.95);
+      margin-top: -1px;
+    }
+    .bus-marker-wrap.is-me .bus-tip {
+      border-top-color: rgba(5, 150, 105, 0.96);
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 16px !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22) !important;
+    }
+    body.dark .leaflet-popup-content-wrapper,
+    body.dark .leaflet-popup-tip {
+      background: rgba(23, 35, 58, 0.94) !important;
+      color: #f1f5f9 !important;
+    }
+    .popup-title { font-weight: 800; font-size: 14px; color: #0a84ff; margin-bottom: 3px; }
+    body.dark .popup-title { color: #38bdf8; }
+    .popup-meta { font-size: 12px; color: #475569; }
+    body.dark .popup-meta { color: #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const SMILA_CENTER = [49.2225, 31.8725];
+    let map = null;
+    let tileLayer = null;
+    let markersLayer = null;
+    let currentIsDark = false;
+    let pendingBuses = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function createTileLayer(isDark) {
+      const url = isDark
+        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+        : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+      return L.tileLayer(url, {
+        maxZoom: 19,
+        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap &copy; CARTO'
+      });
+    }
+
+    function initMap() {
+      if (typeof L === 'undefined') return;
+      map = L.map('map', {
+        center: SMILA_CENTER,
+        zoom: 13,
+        zoomControl: false
+      });
+      tileLayer = createTileLayer(currentIsDark).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+      if (pendingBuses) {
+        renderBuses(pendingBuses);
+        pendingBuses = null;
+      }
+    }
+
+    function renderBuses(buses) {
+      if (!markersLayer) {
+        pendingBuses = buses;
+        return;
+      }
+      markersLayer.clearLayers();
+      buses.forEach(function (b) {
+        if (typeof b.lat !== 'number' || typeof b.lng !== 'number') return;
+        const cls = b.isMe ? 'bus-marker-wrap is-me' : 'bus-marker-wrap';
+        const iconHtml =
+          '<div class="' + cls + '">' +
+            '<div class="bus-pill">🚌 №' + escapeHtml(b.busNumber) + '</div>' +
+            '<div class="bus-tip"></div>' +
+            '<div class="bus-pulse"></div>' +
+          '</div>';
+        const icon = L.divIcon({
+          className: '',
+          html: iconHtml,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0]
+        });
+        const marker = L.marker([b.lat, b.lng], { icon: icon });
+        const rider = b.isMe ? 'Ви (активна трансляція)' : escapeHtml(b.label || 'Пасажир');
+        const popupHtml =
+          '<div class="popup-title">Автобус №' + escapeHtml(b.busNumber) + '</div>' +
+          '<div class="popup-meta">' + rider + ' • ' + escapeHtml(b.updatedText || 'щойно') + '</div>';
+        marker.bindPopup(popupHtml);
+        marker.addTo(markersLayer);
+      });
+    }
+
+    window.setMapTheme = function (isDark) {
+      currentIsDark = !!isDark;
+      document.body.classList.toggle('dark', currentIsDark);
+      if (map) {
+        if (tileLayer) map.removeLayer(tileLayer);
+        tileLayer = createTileLayer(currentIsDark).addTo(map);
+      }
+    };
+
+    window.updateBuses = function (jsonStr) {
+      try {
+        const list = JSON.parse(jsonStr);
+        if (Array.isArray(list)) renderBuses(list);
+      } catch (e) {}
+    };
+
+    window.focusPoint = function (lat, lng, zoom) {
+      if (!map) return;
+      map.flyTo([lat, lng], zoom || 15, { duration: 0.7 });
+    };
+
+    initMap();
+  </script>
+</body>
+</html>
