@@ -1,5 +1,12 @@
 package com.example.data.models
 
+enum class ScheduleDay(val label: String) {
+    TODAY("Сьогодні"),
+    TOMORROW("Завтра"),
+    WEEKDAYS("Будні"),
+    WEEKEND("Вихідні")
+}
+
 data class BusRoute(
     val id: String,
     val number: String,
@@ -63,5 +70,24 @@ data class NextDepartureInfo(
     val timeFormatted: String,
     val stopName: String,
     val diffMinutes: Int,
+    val note: String?,
+    val isLastTrip: Boolean = false,
+    val lastDepartureFormatted: String? = null,
+    val minutesUntilLast: Int? = null
+)
+
+data class StopDepartureItem(
+    val bus: BusRoute,
+    val directionName: String,
+    val stopName: String,
+    val timeFormatted: String,
+    val departureMinutes: Int,
+    val diffMinutes: Int,
+    val isLastTrip: Boolean,
     val note: String?
+)
+
+data class RecentTrip(
+    val fromStop: String,
+    val toStop: String
 )

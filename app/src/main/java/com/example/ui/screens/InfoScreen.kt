@@ -1,7 +1,11 @@
 package com.example.ui.screens
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.VolunteerActivism
+import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -32,6 +37,7 @@ import com.example.ui.components.LiquidGlassCard
 import com.example.ui.theme.AccentGold
 import com.example.ui.theme.BusBluePrimary
 import com.example.ui.theme.LocalGlassPalette
+import com.example.widget.SmilaBusWidgetProvider
 
 @Composable
 fun InfoScreen(
@@ -116,12 +122,47 @@ fun InfoScreen(
                 }
             }
 
+            // One-tap Pin Home Screen Widget Card
+            item {
+                LiquidGlassCard(contentPadding = PaddingValues(0.dp)) {
+                    InfoActionRow(
+                        title = "Додати віджет на робочий стіл",
+                        subtitle = "Найближчий автобус прямо на головному екрані",
+                        icon = Icons.Default.Widgets,
+                        iconTint = BusBluePrimary,
+                        onClick = {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                val appWidgetManager = context.getSystemService(AppWidgetManager::class.java)
+                                val provider = ComponentName(context, SmilaBusWidgetProvider::class.java)
+                                if (appWidgetManager != null && appWidgetManager.isRequestPinAppWidgetSupported) {
+                                    appWidgetManager.requestPinAppWidget(provider, null, null)
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "Додайте віджет SmilaBusTime через меню віджетів на головному екрані",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "Затисніть порожнє місце на головному екрані → Віджети → SmilaBusTime",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        },
+                        modifier = Modifier.testTag("info_pin_widget_btn")
+                    )
+                }
+            }
+
             // Links
             item {
                 Text(
                     text = "Зв'язок та підтримка",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -167,6 +208,7 @@ fun InfoScreen(
                     text = "Вартість проїзду",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -183,6 +225,7 @@ fun InfoScreen(
                             text = fareItem.text,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -195,6 +238,7 @@ fun InfoScreen(
                     text = "Пільги на безкоштовний проїзд",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -210,6 +254,7 @@ fun InfoScreen(
                         Text(
                             text = privItem.text,
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -222,6 +267,7 @@ fun InfoScreen(
                     text = "Попутка Сміла — Черкаси",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
@@ -235,7 +281,8 @@ fun InfoScreen(
                         Text(
                             text = "Середня ціна:",
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                         Surface(
                             shape = RoundedCornerShape(8.dp),
@@ -257,6 +304,7 @@ fun InfoScreen(
                         Surface(
                             shape = RoundedCornerShape(12.dp),
                             color = glass.glassSurfaceSubtle,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
@@ -273,11 +321,13 @@ fun InfoScreen(
                                 )
                                 Text(
                                     text = "Початкова: ${r.start}",
-                                    style = MaterialTheme.typography.bodySmall
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
                                     text = "Кінцева: ${r.end}",
-                                    style = MaterialTheme.typography.bodySmall
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -286,10 +336,15 @@ fun InfoScreen(
                     Spacer(modifier = Modifier.height(10.dp))
 
                     info.poputka.links.forEach { link ->
-                        val accent = if (link.iconType == "viber") Color(0xFF7360F2) else Color(0xFF24A1DE)
+                        val accent = if (link.iconType == "viber") {
+                            if (glass.isDark) Color(0xFFA78BFA) else Color(0xFF6D28D9)
+                        } else {
+                            if (glass.isDark) Color(0xFF38BDF8) else Color(0xFF0284C7)
+                        }
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = accent.copy(alpha = 0.14f),
+                            color = accent.copy(alpha = 0.16f),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
@@ -316,6 +371,7 @@ fun InfoScreen(
                                     text = link.name,
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f)
@@ -338,7 +394,8 @@ fun InfoScreen(
                     Text(
                         text = "Про систему розкладу",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
@@ -395,6 +452,7 @@ private fun InfoActionRow(
                 text = title,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.models.BusRoute
+import com.example.data.models.ScheduleDay
 import com.example.data.models.TripPlanResult
 import com.example.data.repository.BusRepository
 import com.example.ui.components.LiquidGlassCard
@@ -44,17 +46,27 @@ fun TripPlannerScreen(
 ) {
     var fromStop by remember { mutableStateOf("") }
     var toStop by remember { mutableStateOf("") }
+    var selectedDay by remember { mutableStateOf(ScheduleDay.TODAY) }
+    var recentTrips by remember { mutableStateOf(repository.getRecentTrips()) }
 
     val allStops = remember { repository.getAllStopNames() }
     val popularStops = remember {
         listOf("АС-2", "Центр", "Школа №3", "Пушка", "Вул. Волошкова", "Юрова гора", "Завод СМЕЗ", "Вокзал")
     }
 
-    val results = remember(fromStop, toStop) {
-        if (fromStop.isNotBlank() && toStop.isNotBlank() && fromStop.trim() != toStop.trim()) {
-            repository.planTrip(fromStop, toStop)
+    val results = remember(fromStop, toStop, selectedDay) {
+        if (fromStop.isNotBlank() && toStop.isNotBlank() && !fromStop.trim().equals(toStop.trim(), ignoreCase = true)) {
+            repository.planTrip(fromStop, toStop, selectedDay)
         } else {
             emptyList()
+        }
+    }
+
+    // Automatically save successful trip pairs to Recent Trips history
+    LaunchedEffect(fromStop, toStop, results.size) {
+        if (results.isNotEmpty() && fromStop.isNotBlank() && toStop.isNotBlank()) {
+            repository.saveRecentTrip(fromStop, toStop)
+            recentTrips = repository.getRecentTrips()
         }
     }
 
@@ -214,6 +226,65 @@ fun TripPlannerScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
+            // Schedule Day Selector
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("tp_day_selector")
+            ) {
+                items(ScheduleDay.entries) { day ->
+                    LiquidGlassChip(
+                        label = day.label,
+                        selected = selectedDay == day,
+                        onClick = { selectedDay = day }
+                    )
+                }
+            }
+
+            if (recentTrips.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Нещодавні поїздки",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(
+                        onClick = {
+                            repository.clearRecentTrips()
+                            recentTrips = emptyList()
+                        },
+                        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                    ) {
+                        Text("Очистити", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.testTag("tp_recent_trips_row")
+                ) {
+                    items(recentTrips) { trip ->
+                        LiquidGlassChip(
+                            label = "${trip.fromStop} → ${trip.toStop}",
+                            selected = fromStop.equals(trip.fromStop, true) && toStop.equals(trip.toStop, true),
+                            leadingIcon = Icons.Default.History,
+                            onClick = {
+                                fromStop = trip.fromStop
+                                toStop = trip.toStop
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
             Text(
                 text = "Популярні зупинки",
                 style = MaterialTheme.typography.labelMedium,
@@ -275,16 +346,21 @@ fun TripPlannerScreen(
                             tintOverlay = if (nextUpcoming != null) glass.liveContainer.copy(alpha = 0.45f) else Color.Transparent,
                             contentPadding = PaddingValues(14.dp)
                         ) {
-                            Text(
-                                text = if (nextUpcoming != null) {
-                                    "Найближчий: №${nextUpcoming.busNumber} о ${repository.minToHHMM(nextUpcoming.boardMin)} (${repository.formatDiffMinutes(nextUpcoming.diff)})"
+                        Text(
+                            text = if (nextUpcoming != null) {
+                                val diffTxt = if (selectedDay == ScheduleDay.TODAY) {
+                                    " (${repository.formatDiffMinutes(nextUpcoming.diff)})"
                                 } else {
-                                    "На сьогодні рейсів більше немає — показано повний розклад"
-                                },
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = if (nextUpcoming != null) glass.liveOnContainer else MaterialTheme.colorScheme.onSurface
-                            )
+                                    " • ${selectedDay.label}"
+                                }
+                                "Найближчий: №${nextUpcoming.busNumber} о ${repository.minToHHMM(nextUpcoming.boardMin)}$diffTxt"
+                            } else {
+                                "На обраний день (${selectedDay.label}) рейсів більше немає"
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = if (nextUpcoming != null) glass.liveOnContainer else MaterialTheme.colorScheme.onSurface
+                        )
                         }
                     }
 

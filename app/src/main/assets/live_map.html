@@ -155,9 +155,10 @@
       buses.forEach(function (b) {
         if (typeof b.lat !== 'number' || typeof b.lng !== 'number') return;
         const cls = b.isMe ? 'bus-marker-wrap is-me' : 'bus-marker-wrap';
+        const statusDot = b.statusCode === 'delayed' ? ' ⏱' : (b.statusCode === 'crowded' ? ' 👥' : (b.statusCode === 'seats_available' ? ' ✓' : ''));
         const iconHtml =
           '<div class="' + cls + '">' +
-            '<div class="bus-pill">🚌 №' + escapeHtml(b.busNumber) + '</div>' +
+            '<div class="bus-pill">🚌 №' + escapeHtml(b.busNumber) + statusDot + '</div>' +
             '<div class="bus-tip"></div>' +
             '<div class="bus-pulse"></div>' +
           '</div>';
@@ -169,9 +170,11 @@
         });
         const marker = L.marker([b.lat, b.lng], { icon: icon });
         const rider = b.isMe ? 'Ви (активна трансляція)' : escapeHtml(b.label || 'Пасажир');
+        const statusLine = b.statusText ? '<div class="popup-meta" style="margin-top:4px;font-weight:700;">' + escapeHtml(b.statusText) + '</div>' : '';
         const popupHtml =
           '<div class="popup-title">Автобус №' + escapeHtml(b.busNumber) + '</div>' +
-          '<div class="popup-meta">' + rider + ' • ' + escapeHtml(b.updatedText || 'щойно') + '</div>';
+          '<div class="popup-meta">' + rider + ' • ' + escapeHtml(b.updatedText || 'щойно') + '</div>' +
+          statusLine;
         marker.bindPopup(popupHtml);
         marker.addTo(markersLayer);
       });

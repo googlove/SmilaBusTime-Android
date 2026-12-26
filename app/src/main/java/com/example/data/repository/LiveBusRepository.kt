@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.R
 import com.example.data.firebase.OperationType
 import com.example.data.firebase.handleFirestoreError
+import com.example.data.models.CrowdStatus
 import com.example.data.models.LiveBusLocation
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
@@ -73,14 +74,15 @@ class LiveBusRepository(
     }
 
     /**
-     * Publishes or updates the signed-in passenger's live bus geolocation.
+     * Publishes or updates the signed-in passenger's live bus geolocation and optional crowd/delay status.
      * Preserves immutable `createdAt`, `userId`, and `visibility` on updates.
      */
     suspend fun publishLocation(
         busNumber: Long,
         latitude: Double,
         longitude: Double,
-        displayName: String?
+        displayName: String?,
+        crowdStatus: String? = null
     ): Result<Unit> {
         var docPath = "$COLLECTION_PATH/${auth.currentUser?.uid ?: "unauthenticated"}"
         return try {
@@ -89,6 +91,7 @@ class LiveBusRepository(
             require(latitude in -90.0..90.0 && longitude in -180.0..180.0) { "Некоректні координати GPS" }
 
             val cleanName = displayName?.trim()?.take(40)?.takeIf { it.isNotEmpty() }
+            val validStatus = crowdStatus?.takeIf { it in CrowdStatus.ALLOWED }
             val docRef = db.collection(COLLECTION_PATH).document(uid)
             docPath = docRef.path
 
@@ -104,6 +107,11 @@ class LiveBusRepository(
                 if (cleanName != null) {
                     updatePayload["displayName"] = cleanName
                 }
+                if (validStatus != null) {
+                    updatePayload["crowdStatus"] = validStatus
+                } else if (existingSnap.contains("crowdStatus")) {
+                    updatePayload["crowdStatus"] = FieldValue.delete()
+                }
                 docRef.update(updatePayload).await()
             } else {
                 val createPayload = mapOf<String, Any?>(
@@ -114,6 +122,7 @@ class LiveBusRepository(
                     "visibility" to "public",
                     "active" to true,
                     "displayName" to cleanName,
+                    "crowdStatus" to validStatus,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "updatedAt" to FieldValue.serverTimestamp()
                 ).filterValues { it != null }

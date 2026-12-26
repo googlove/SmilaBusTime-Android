@@ -57,17 +57,18 @@ test("Unauthenticated user cannot read, list, or write live_bus_locations", asyn
       visibility: "public",
       active: true,
       displayName: "Пасажир",
+      crowdStatus: "seats_available",
       createdAt: now,
       updatedAt: now,
     })
   );
 });
 
-test("Authenticated owner: valid Kotlin create, partial update, and delete succeed", async () => {
+test("Authenticated owner: valid Kotlin create, status update, and delete succeed", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
   const created = new Date(Date.now() - 10000);
 
-  // Create matching LiveBusRepository.shareLocation (no @DocumentId 'id' field)
+  // Create matching LiveBusRepository.publishLocation with crowdStatus
   await assertSucceeds(
     aliceDb.collection("live_bus_locations").doc(ALICE_UID).set({
       userId: ALICE_UID,
@@ -77,18 +78,20 @@ test("Authenticated owner: valid Kotlin create, partial update, and delete succe
       visibility: "public",
       active: true,
       displayName: "Олена",
+      crowdStatus: "seats_available",
       createdAt: created,
       updatedAt: created,
     })
   );
 
-  // Partial update matching live GPS tick
+  // Partial update matching live GPS tick + crowdStatus update
   await assertSucceeds(
     aliceDb.collection("live_bus_locations").doc(ALICE_UID).update({
       busNumber: 302,
       latitude: 49.2231,
       longitude: 31.8739,
       active: true,
+      crowdStatus: "delayed",
       updatedAt: new Date(Date.now() - 1000),
     })
   );
@@ -99,7 +102,7 @@ test("Authenticated owner: valid Kotlin create, partial update, and delete succe
   );
 });
 
-test("Security validation: rejects invalid bus numbers, ghost fields, future timestamps, and spoofing", async () => {
+test("Security validation: rejects invalid bus numbers, invalid crowdStatus, ghost fields, future timestamps, and spoofing", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
   const now = new Date(Date.now() - 2000);
 
@@ -125,6 +128,21 @@ test("Security validation: rejects invalid bus numbers, ghost fields, future tim
       longitude: 31.8725,
       visibility: "public",
       active: true,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Invalid crowdStatus enum rejected
+  await assertFails(
+    aliceDb.collection("live_bus_locations").doc(ALICE_UID).set({
+      userId: ALICE_UID,
+      busNumber: 30,
+      latitude: 49.2225,
+      longitude: 31.8725,
+      visibility: "public",
+      active: true,
+      crowdStatus: "super_fast",
       createdAt: now,
       updatedAt: now,
     })
@@ -185,6 +203,7 @@ test("Cross-user access & query alignment: filtered active public query succeeds
       visibility: "public",
       active: true,
       displayName: "Боб",
+      crowdStatus: "crowded",
       createdAt: created,
       updatedAt: created,
     });

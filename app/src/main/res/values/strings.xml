@@ -14,4 +14,6 @@
     <string name="map_sign_in_title">Жива карта пасажирів</string>
     <string name="map_sign_in_subtitle">Увійдіть через Google, щоб бачити автобуси в реальному часі та ділитися геоданими маршруту</string>
     <string name="sign_in_google">Увійти через Google</string>
+    <string name="widget_name">SmilaBusTime — Найближчий рейс</string>
+    <string name="widget_description">Показує найближчі автобуси з вашої зупинки або обраних маршрутів Сміли</string>
 </resources>

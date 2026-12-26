@@ -106,10 +106,13 @@ fun SmilaBusTheme(
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val glassPalette = if (darkTheme) DarkGlassPalette else LightGlassPalette
 
-    CompositionLocalProvider(LocalGlassPalette provides glassPalette) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = AppTypography,
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = AppTypography
+    ) {
+        CompositionLocalProvider(
+            LocalGlassPalette provides glassPalette,
+            androidx.compose.material3.LocalContentColor provides colorScheme.onBackground,
             content = content
         )
     }

@@ -2,7 +2,7 @@
   "entities": {
     "LiveBusLocation": {
       "title": "LiveBusLocation",
-      "description": "Real-time bus geolocation shared by an authenticated passenger riding a numbered bus in Smila.",
+      "description": "Real-time bus geolocation and crowd/delay status shared by an authenticated passenger riding a numbered bus in Smila.",
       "type": "object",
       "properties": {
         "userId": {
@@ -33,6 +33,11 @@
         "displayName": {
           "type": "string",
           "description": "Optional non-PII short label for the passenger (1 to 40 chars)."
+        },
+        "crowdStatus": {
+          "type": "string",
+          "enum": ["seats_available", "crowded", "delayed"],
+          "description": "Optional passenger-reported status tag for seat availability or delay."
         },
         "createdAt": {
           "type": "string",

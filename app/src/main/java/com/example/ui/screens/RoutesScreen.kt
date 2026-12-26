@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.models.BusRoute
 import com.example.data.repository.BusRepository
 import com.example.ui.components.BusCard
+import com.example.ui.components.CommuterStopCard
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.LiquidGlassChip
 import com.example.ui.theme.AccentGold
@@ -334,6 +335,17 @@ fun RoutesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            // Commuter Home <-> Work Quick Stop Card
+            if (searchQuery.isBlank()) {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    CommuterStopCard(
+                        repository = repository,
+                        currentTimeKey = currentTimeStr,
+                        onSelectBus = onSelectBus
+                    )
+                }
+            }
+
             // Compact Support Banner
             item(span = { GridItemSpan(maxLineSpan) }) {
                 LiquidGlassCard(

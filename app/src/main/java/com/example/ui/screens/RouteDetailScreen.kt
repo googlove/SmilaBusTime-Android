@@ -1,7 +1,9 @@
 package com.example.ui.screens
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.VibrationEffect
@@ -9,6 +11,8 @@ import android.os.Vibrator
 import android.os.VibratorManager
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,9 +27,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -38,13 +45,22 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import com.example.data.models.BusRoute
+import com.example.data.models.ScheduleDay
 import com.example.data.repository.BusRepository
+import com.example.notifications.BusReminderManager
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.LiquidGlassChip
 import com.example.ui.components.parseHexColor
 import com.example.ui.theme.AccentGold
+import com.example.ui.theme.AlertRose
 import com.example.ui.theme.LocalGlassPalette
+
+private data class PendingReminderTarget(
+    val stopName: String,
+    val departureTime: String
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -63,10 +79,69 @@ fun RouteDetailScreen(
     val glass = LocalGlassPalette.current
     var isFavorite by remember(bus.number) { mutableStateOf(repository.isFavorite(bus.number)) }
     var selectedDirectionIndex by remember(bus.number) { mutableIntStateOf(0) }
-    var reminderTimeDialog by remember { mutableStateOf<String?>(null) }
+    var selectedDay by remember(bus.number) { mutableStateOf(ScheduleDay.TODAY) }
+    var reminderTarget by remember { mutableStateOf<PendingReminderTarget?>(null) }
+    var leadMinutes by remember { mutableIntStateOf(10) }
+    var repeatWeekdays by remember { mutableStateOf(false) }
+    var savedReminders by remember(bus.number) {
+        mutableStateOf(BusReminderManager.getSavedReminders(context).filter { it.busNumber == bus.number })
+    }
+
+    fun executeScheduleReminder(target: PendingReminderTarget, lead: Int, repeat: Boolean) {
+        val saved = BusReminderManager.scheduleReminder(
+            context = context,
+            busNumber = bus.number,
+            stopName = target.stopName,
+            departureTime = target.departureTime,
+            leadMinutes = lead,
+            repeatWeekdays = repeat
+        )
+        if (saved != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+                    vm?.defaultVibrator?.vibrate(
+                        VibrationEffect.createOneShot(80, VibrationEffect.DEFAULT_AMPLITUDE)
+                    )
+                } else {
+                    @Suppress("DEPRECATION")
+                    val v = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                    v?.vibrate(VibrationEffect.createOneShot(80, VibrationEffect.DEFAULT_AMPLITUDE))
+                }
+            } catch (_: Exception) {
+            }
+            savedReminders = BusReminderManager.getSavedReminders(context).filter { it.busNumber == bus.number }
+            val repeatHint = if (repeat) " (Пн–Пт)" else ""
+            Toast.makeText(
+                context,
+                "Нагадування за $lead хв до ${target.departureTime}$repeatHint збережено",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        reminderTarget = null
+    }
+
+    val notifPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        val pending = reminderTarget
+        if (granted && pending != null) {
+            executeScheduleReminder(pending, leadMinutes, repeatWeekdays)
+        } else {
+            Toast.makeText(
+                context,
+                "Дозвіл на сповіщення потрібен для нагадувань про автобус",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
 
     val routeColor = parseHexColor(bus.color)
     val curMinutes = repository.getCurrentMinutes()
+    val lastDepMin = remember(bus, selectedDay) { repository.findLastDepartureForDay(bus, selectedDay) }
+    val showLastTripBanner = selectedDay == ScheduleDay.TODAY &&
+        lastDepMin != null &&
+        (lastDepMin - curMinutes) in 0..60
 
     val hasDirectionRoutes = bus.directionRoutes != null &&
         (bus.directionRoutes.forward != null || bus.directionRoutes.backward != null)
@@ -129,6 +204,7 @@ fun RouteDetailScreen(
                     text = bus.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -175,7 +251,7 @@ fun RouteDetailScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Direction selector pills (never overflow or wrap)
+            // Direction selector pills
             if (hasDirectionRoutes) {
                 item {
                     Row(
@@ -212,6 +288,119 @@ fun RouteDetailScreen(
                                 selected = selectedDirectionIndex == index,
                                 onClick = { selectedDirectionIndex = index }
                             )
+                        }
+                    }
+                }
+            }
+
+            // Day of Week Schedule Selector (Today / Tomorrow / Weekdays / Weekend)
+            item {
+                LazyRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("detail_day_selector"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(ScheduleDay.entries) { day ->
+                        LiquidGlassChip(
+                            label = day.label,
+                            selected = selectedDay == day,
+                            onClick = { selectedDay = day },
+                            modifier = Modifier.testTag("day_chip_${day.name.lowercase()}")
+                        )
+                    }
+                }
+            }
+
+            // Last Trip Warning Banner (< 60 min left today)
+            if (showLastTripBanner && lastDepMin != null) {
+                item {
+                    val left = (lastDepMin - curMinutes).coerceAtLeast(0)
+                    LiquidGlassCard(
+                        strong = true,
+                        tintOverlay = AlertRose.copy(alpha = 0.18f),
+                        contentPadding = PaddingValues(14.dp),
+                        modifier = Modifier.testTag("last_trip_banner")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = null,
+                                tint = if (glass.isDark) Color(0xFFFCA5A5) else AlertRose,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Text(
+                                text = "Останній рейс сьогодні о ${repository.minToHHMM(lastDepMin)} (залишилось $left хв)",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (glass.isDark) Color(0xFFFECACA) else Color(0xFF991B1B),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Active Reminders for this route
+            if (savedReminders.isNotEmpty()) {
+                item {
+                    LiquidGlassCard(
+                        tintOverlay = AccentGold.copy(alpha = 0.12f),
+                        contentPadding = PaddingValues(14.dp),
+                        modifier = Modifier.testTag("active_reminders_card")
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.NotificationsActive,
+                                contentDescription = null,
+                                tint = AccentGold,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Text(
+                                text = "Активні нагадування (${savedReminders.size})",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            savedReminders.forEach { rem ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Text(
+                                        text = "${rem.departureTime} • ${rem.stopName} (за ${rem.leadMinutes} хв${if (rem.repeatWeekdays) ", Пн–Пт" else ""})",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    IconButton(
+                                        onClick = {
+                                            BusReminderManager.cancelReminder(context, rem.id)
+                                            savedReminders = BusReminderManager.getSavedReminders(context)
+                                                .filter { it.busNumber == bus.number }
+                                        },
+                                        modifier = Modifier.testTag("cancel_reminder_${rem.id}")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Скасувати нагадування",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -263,46 +452,55 @@ fun RouteDetailScreen(
                                     )
                                 }
                             }
+                            Text(
+                                text = "Натисніть на будь-який час, щоб встановити push-нагадування",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
                         }
                     }
                 }
             }
 
-            // Stops & departure times
+            // Stops & departure times filtered by selectedDay
             if (currentDirData != null) {
                 val departureTimes = currentDirData.departureTimes
                 items(currentDirData.stops) { stop ->
+                    val parsedTimes = departureTimes.mapNotNull { depStr ->
+                        val baseMin = repository.parseTimeStr(depStr) ?: return@mapNotNull null
+                        val stopMin = baseMin + stop.offsetMin
+                        val note = repository.extractDayNote(depStr)
+                        val matchesDay = repository.noteMatchesDay(note, selectedDay)
+                        val isUpcoming = matchesDay && (selectedDay != ScheduleDay.TODAY || stopMin >= curMinutes)
+                        Triple(repository.minToHHMM(stopMin), note, isUpcoming to matchesDay)
+                    }
                     StopScheduleCard(
                         stopName = stop.name,
                         offsetBadge = if (stop.offsetMin > 0) "+${stop.offsetMin} хв" else null,
                         routeColor = routeColor,
-                        times = departureTimes.mapNotNull { depStr ->
-                            val baseMin = repository.parseTimeStr(depStr) ?: return@mapNotNull null
-                            val stopMin = baseMin + stop.offsetMin
-                            val note = repository.extractDayNote(depStr)
-                            val isUpcoming = stopMin >= curMinutes && repository.noteMatchesToday(note)
-                            Triple(repository.minToHHMM(stopMin), note, isUpcoming)
-                        },
+                        times = parsedTimes,
                         onTimeTap = { formatted ->
-                            reminderTimeDialog = "$formatted на зупинці «${stop.name}»"
+                            reminderTarget = PendingReminderTarget(stop.name, formatted)
                         }
                     )
                 }
             } else if (currentFallbackRoute != null) {
                 items(currentFallbackRoute.stops) { stop ->
+                    val parsedTimes = stop.times.mapNotNull { timeStr ->
+                        val tMin = repository.parseTimeStr(timeStr) ?: return@mapNotNull null
+                        val note = repository.extractDayNote(timeStr)
+                        val matchesDay = repository.noteMatchesDay(note, selectedDay)
+                        val isUpcoming = matchesDay && (selectedDay != ScheduleDay.TODAY || tMin >= curMinutes)
+                        val timeOnly = timeStr.split(" ")[0]
+                        Triple(timeOnly, note, isUpcoming to matchesDay)
+                    }
                     StopScheduleCard(
                         stopName = stop.name,
                         offsetBadge = null,
                         routeColor = routeColor,
-                        times = stop.times.mapNotNull { timeStr ->
-                            val tMin = repository.parseTimeStr(timeStr) ?: return@mapNotNull null
-                            val note = repository.extractDayNote(timeStr)
-                            val isUpcoming = tMin >= curMinutes && repository.noteMatchesToday(note)
-                            val timeOnly = timeStr.split(" ")[0]
-                            Triple(timeOnly, note, isUpcoming)
-                        },
+                        times = parsedTimes,
                         onTimeTap = { formatted ->
-                            reminderTimeDialog = "$formatted на зупинці «${stop.name}»"
+                            reminderTarget = PendingReminderTarget(stop.name, formatted)
                         }
                     )
                 }
@@ -334,10 +532,10 @@ fun RouteDetailScreen(
         }
     }
 
-    if (reminderTimeDialog != null) {
-        val target = reminderTimeDialog!!
+    if (reminderTarget != null) {
+        val target = reminderTarget!!
         AlertDialog(
-            onDismissRequest = { reminderTimeDialog = null },
+            onDismissRequest = { reminderTarget = null },
             icon = {
                 Icon(
                     imageVector = Icons.Default.Alarm,
@@ -345,33 +543,84 @@ fun RouteDetailScreen(
                     tint = AccentGold
                 )
             },
-            title = { Text("Нагадування про рейс") },
-            text = { Text("Встановити нагадування на $target?") },
+            title = {
+                Text(
+                    text = "Нагадування • №${bus.number}",
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = "Рейс о ${target.departureTime} із зупинки «${target.stopName}».",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    Text(
+                        text = "Сповістити заздалегідь:",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(5, 10, 15).forEach { mins ->
+                            LiquidGlassChip(
+                                label = "За $mins хв",
+                                selected = leadMinutes == mins,
+                                onClick = { leadMinutes = mins },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("reminder_lead_$mins")
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Повторювати по буднях",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Щодня з Пн по Пт",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = repeatWeekdays,
+                            onCheckedChange = { repeatWeekdays = it },
+                            modifier = Modifier.testTag("reminder_repeat_switch")
+                        )
+                    }
+                }
+            },
             confirmButton = {
                 Button(
                     onClick = {
-                        try {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                                vm?.defaultVibrator?.vibrate(
-                                    VibrationEffect.createOneShot(90, VibrationEffect.DEFAULT_AMPLITUDE)
-                                )
-                            } else {
-                                @Suppress("DEPRECATION")
-                                val v = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                                v?.vibrate(VibrationEffect.createOneShot(90, VibrationEffect.DEFAULT_AMPLITUDE))
-                            }
-                        } catch (_: Exception) {
+                        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                            ContextCompat.checkSelfPermission(
+                                context,
+                                Manifest.permission.POST_NOTIFICATIONS
+                            ) != PackageManager.PERMISSION_GRANTED
+                        if (needsPermission) {
+                            notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        } else {
+                            executeScheduleReminder(target, leadMinutes, repeatWeekdays)
                         }
-                        Toast.makeText(context, "Нагадування збережено: $target", Toast.LENGTH_SHORT).show()
-                        reminderTimeDialog = null
-                    }
+                    },
+                    modifier = Modifier.testTag("confirm_reminder_btn")
                 ) {
-                    Text("Встановити")
+                    Text("Увімкнути")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { reminderTimeDialog = null }) {
+                TextButton(onClick = { reminderTarget = null }) {
                     Text("Скасувати")
                 }
             }
@@ -385,10 +634,13 @@ private fun StopScheduleCard(
     stopName: String,
     offsetBadge: String?,
     routeColor: Color,
-    times: List<Triple<String, String?, Boolean>>,
+    times: List<Triple<String, String?, Pair<Boolean, Boolean>>>,
     onTimeTap: (String) -> Unit
 ) {
     val glass = LocalGlassPalette.current
+    val activeTimes = times.filter { it.third.second }
+    val displayTimes = if (activeTimes.isNotEmpty()) activeTimes else times
+    val lastIdx = displayTimes.lastIndex
 
     LiquidGlassCard(contentPadding = PaddingValues(14.dp)) {
         Row(
@@ -406,6 +658,7 @@ private fun StopScheduleCard(
                 text = stopName,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -434,10 +687,24 @@ private fun StopScheduleCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            times.forEach { (timeText, note, isUpcoming) ->
-                val bg = if (isUpcoming) glass.liveContainer else glass.glassSurfaceSubtle
-                val fg = if (isUpcoming) glass.liveOnContainer else MaterialTheme.colorScheme.onSurface
-                val borderCol = if (isUpcoming) glass.liveTint.copy(alpha = 0.45f) else glass.glassBorderBottom
+            displayTimes.forEachIndexed { idx, (timeText, note, flags) ->
+                val (isUpcoming, _) = flags
+                val isLastOfDay = idx == lastIdx && displayTimes.size > 1
+                val bg = when {
+                    isLastOfDay && isUpcoming -> AlertRose.copy(alpha = 0.20f)
+                    isUpcoming -> glass.liveContainer
+                    else -> glass.glassSurfaceSubtle
+                }
+                val fg = when {
+                    isLastOfDay && isUpcoming -> if (glass.isDark) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
+                    isUpcoming -> glass.liveOnContainer
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                val borderCol = when {
+                    isLastOfDay && isUpcoming -> AlertRose.copy(alpha = 0.50f)
+                    isUpcoming -> glass.liveTint.copy(alpha = 0.45f)
+                    else -> glass.glassBorderBottom
+                }
 
                 Box(
                     modifier = Modifier
@@ -461,11 +728,20 @@ private fun StopScheduleCard(
                             maxLines = 1,
                             softWrap = false
                         )
-                        if (!note.isNullOrBlank()) {
+                        if (isLastOfDay) {
+                            Text(
+                                text = "ост.",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = fg,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        } else if (!note.isNullOrBlank()) {
                             Text(
                                 text = "($note)",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isUpcoming) glass.liveOnContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = fg,
                                 maxLines = 1,
                                 softWrap = false
                             )

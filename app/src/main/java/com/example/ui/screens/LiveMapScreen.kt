@@ -21,12 +21,15 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.filled.AirlineSeatReclineNormal
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.GpsFixed
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -53,11 +56,13 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
 import com.example.data.firebase.onGoogleSignInClicked
 import com.example.data.firebase.signOutUser
+import com.example.data.models.CrowdStatus
 import com.example.data.models.LiveBusLocation
 import com.example.data.repository.LiveBusRepository
 import com.example.ui.components.LiquidGlassCard
 import com.example.ui.components.LiquidGlassChip
 import com.example.ui.components.LiquidGlassPrimaryButton
+import com.example.ui.theme.AccentGold
 import com.example.ui.theme.AlertRose
 import com.example.ui.theme.BusBlueDeep
 import com.example.ui.theme.BusBluePrimary
@@ -245,6 +250,7 @@ private fun LiveMapAuthenticatedScreen(
     val liveState by viewModel.liveBusesState.collectAsStateWithLifecycle()
     val busNumberInput by viewModel.busNumberInput.collectAsStateWithLifecycle()
     val filterBusNumber by viewModel.filterBusNumber.collectAsStateWithLifecycle()
+    val selectedCrowdStatus by viewModel.selectedCrowdStatus.collectAsStateWithLifecycle()
     val isSharing by viewModel.isSharing.collectAsStateWithLifecycle()
     val isPublishing by viewModel.isPublishing.collectAsStateWithLifecycle()
     val myLocation by viewModel.myLocation.collectAsStateWithLifecycle()
@@ -345,6 +351,8 @@ private fun LiveMapAuthenticatedScreen(
                         put("lng", bus.longitude)
                         put("label", bus.displayName ?: "Пасажир")
                         put("updatedText", freshText)
+                        put("statusCode", bus.crowdStatus ?: "")
+                        put("statusText", CrowdStatus.labelUk(bus.crowdStatus) ?: "")
                         put("isMe", bus.userId == currentUser.uid)
                     }
                 )
@@ -414,6 +422,8 @@ private fun LiveMapAuthenticatedScreen(
             onBusNumberChange = viewModel::onBusNumberInputChange,
             filterBusNumber = filterBusNumber,
             onFilterChange = viewModel::onFilterBusNumberChange,
+            selectedCrowdStatus = selectedCrowdStatus,
+            onSelectCrowdStatus = { status -> viewModel.onCrowdStatusSelected(status, firstName) },
             isSharing = isSharing,
             isPublishing = isPublishing,
             statusBanner = statusBanner,
@@ -624,6 +634,8 @@ private fun LiveSharingAndBusesPanel(
     onBusNumberChange: (String) -> Unit,
     filterBusNumber: String,
     onFilterChange: (String) -> Unit,
+    selectedCrowdStatus: String?,
+    onSelectCrowdStatus: (String?) -> Unit,
     isSharing: Boolean,
     isPublishing: Boolean,
     statusBanner: String?,
@@ -728,6 +740,47 @@ private fun LiveSharingAndBusesPanel(
                                 modifier = Modifier.testTag("quick_bus_chip_$num")
                             )
                         }
+                    }
+                }
+
+                // Quick passenger status tags (usable both before & during live broadcast)
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = "Статус у салоні (необов'язково)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.testTag("map_crowd_status_row")
+                ) {
+                    item {
+                        LiquidGlassChip(
+                            label = "Є вільні місця",
+                            selected = selectedCrowdStatus == CrowdStatus.SEATS_AVAILABLE,
+                            leadingIcon = Icons.Default.AirlineSeatReclineNormal,
+                            onClick = { onSelectCrowdStatus(CrowdStatus.SEATS_AVAILABLE) },
+                            modifier = Modifier.testTag("status_chip_seats")
+                        )
+                    }
+                    item {
+                        LiquidGlassChip(
+                            label = "Заповнений",
+                            selected = selectedCrowdStatus == CrowdStatus.CROWDED,
+                            leadingIcon = Icons.Default.Groups,
+                            onClick = { onSelectCrowdStatus(CrowdStatus.CROWDED) },
+                            modifier = Modifier.testTag("status_chip_crowded")
+                        )
+                    }
+                    item {
+                        LiquidGlassChip(
+                            label = "Затримується",
+                            selected = selectedCrowdStatus == CrowdStatus.DELAYED,
+                            leadingIcon = Icons.Default.Schedule,
+                            onClick = { onSelectCrowdStatus(CrowdStatus.DELAYED) },
+                            modifier = Modifier.testTag("status_chip_delayed")
+                        )
                     }
                 }
 
@@ -921,6 +974,30 @@ private fun LiveSharingAndBusesPanel(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
+                                    val statusLabel = CrowdStatus.labelUk(bus.crowdStatus)
+                                    if (statusLabel != null) {
+                                        Spacer(modifier = Modifier.height(5.dp))
+                                        val (pillBg, pillFg) = when (bus.crowdStatus) {
+                                            CrowdStatus.SEATS_AVAILABLE -> glass.liveContainer to glass.liveOnContainer
+                                            CrowdStatus.CROWDED -> AccentGold.copy(alpha = 0.22f) to if (glass.isDark) Color(0xFFFCD34D) else Color(0xFFB45309)
+                                            CrowdStatus.DELAYED -> AlertRose.copy(alpha = 0.20f) to if (glass.isDark) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
+                                            else -> glass.glassSurfaceSubtle to MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                        Surface(
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = pillBg
+                                        ) {
+                                            Text(
+                                                text = statusLabel,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = pillFg,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                            )
+                                        }
+                                    }
                                 }
 
                                 Icon(

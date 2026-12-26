@@ -56,7 +56,8 @@ class MainActivity : ComponentActivity() {
             SmilaBusTheme(darkTheme = isDarkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = Color.Transparent
+                    color = Color.Transparent,
+                    contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground
                 ) {
                     MainScreen(
                         repository = repository,

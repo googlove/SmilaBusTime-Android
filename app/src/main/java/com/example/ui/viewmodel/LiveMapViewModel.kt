@@ -3,6 +3,7 @@ package com.example.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.models.CrowdStatus
 import com.example.data.models.LiveBusLocation
 import com.example.data.repository.LiveBusRepository
 import com.google.firebase.Timestamp
@@ -54,6 +55,9 @@ class LiveMapViewModel(
     private val _filterBusNumber = MutableStateFlow("")
     val filterBusNumber: StateFlow<String> = _filterBusNumber.asStateFlow()
 
+    private val _selectedCrowdStatus = MutableStateFlow<String?>(null)
+    val selectedCrowdStatus: StateFlow<String?> = _selectedCrowdStatus.asStateFlow()
+
     private val _isSharing = MutableStateFlow(false)
     val isSharing: StateFlow<Boolean> = _isSharing.asStateFlow()
 
@@ -69,6 +73,8 @@ class LiveMapViewModel(
     private val _errorBanner = MutableStateFlow<String?>(null)
     val errorBanner: StateFlow<String?> = _errorBanner.asStateFlow()
 
+    private var lastDisplayName: String? = null
+
     /**
      * Strictly numeric input (digits only, up to 4 digits: 1..9999).
      */
@@ -80,6 +86,19 @@ class LiveMapViewModel(
 
     fun onFilterBusNumberChange(raw: String) {
         _filterBusNumber.value = raw.filter { it.isDigit() }.take(4)
+    }
+
+    fun onCrowdStatusSelected(status: String?, displayName: String?) {
+        val next = if (_selectedCrowdStatus.value == status) null else status?.takeIf { it in CrowdStatus.ALLOWED }
+        _selectedCrowdStatus.value = next
+        if (!displayName.isNullOrBlank()) {
+            lastDisplayName = displayName
+        }
+        // Immediately push status update if currently broadcasting with known GPS coordinates
+        val loc = _myLocation.value
+        if (_isSharing.value && loc != null) {
+            publishLocation(loc.first, loc.second, lastDisplayName)
+        }
     }
 
     fun validateAndStartSharing(): Boolean {
@@ -96,22 +115,32 @@ class LiveMapViewModel(
 
     fun publishLocation(latitude: Double, longitude: Double, displayName: String?) {
         _myLocation.value = latitude to longitude
+        if (!displayName.isNullOrBlank()) {
+            lastDisplayName = displayName
+        }
         if (!_isSharing.value) return
         val busNum = _busNumberInput.value.toLongOrNull() ?: return
         if (busNum !in 1L..9999L) return
 
+        val status = _selectedCrowdStatus.value
         viewModelScope.launch {
             _isPublishing.value = true
             val result = repository.publishLocation(
                 busNumber = busNum,
                 latitude = latitude,
                 longitude = longitude,
-                displayName = displayName
+                displayName = lastDisplayName ?: displayName,
+                crowdStatus = status
             )
             _isPublishing.value = false
             result.onSuccess {
                 _errorBanner.value = null
-                _statusBanner.value = "Транслюється: автобус №$busNum"
+                val statusLabel = CrowdStatus.labelUk(status)
+                _statusBanner.value = if (statusLabel != null) {
+                    "Транслюється: автобус №$busNum • $statusLabel"
+                } else {
+                    "Транслюється: автобус №$busNum"
+                }
             }.onFailure { err ->
                 _errorBanner.value = err.localizedMessage ?: "Помилка оновлення геопозиції"
             }

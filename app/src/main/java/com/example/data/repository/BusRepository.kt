@@ -3,6 +3,7 @@ package com.example.data.repository
 import android.content.Context
 import android.content.SharedPreferences
 import com.example.data.models.*
+import com.example.widget.SmilaBusWidgetProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.Calendar
@@ -219,7 +220,7 @@ class BusRepository(private val context: Context) {
 
     // --- Favorites ---
     fun getFavorites(): Set<String> {
-        return prefs.getStringSet("favorites", emptySet()) ?: emptySet()
+        return prefs.getStringSet("favorites", emptySet())?.toSet() ?: emptySet()
     }
 
     fun isFavorite(busNumber: String): Boolean {
@@ -231,10 +232,73 @@ class BusRepository(private val context: Context) {
         val willBeFav = !current.contains(busNumber)
         if (willBeFav) current.add(busNumber) else current.remove(busNumber)
         prefs.edit().putStringSet("favorites", current).apply()
+        SmilaBusWidgetProvider.requestUpdate(context)
         return willBeFav
     }
 
-    // --- Time helpers ---
+    // --- Home & Work Commuter Stops ---
+    fun getHomeStop(): String? = prefs.getString("home_stop", null)?.takeIf { it.isNotBlank() }
+
+    fun setHomeStop(stop: String?) {
+        prefs.edit().putString("home_stop", stop?.trim().orEmpty()).apply()
+        SmilaBusWidgetProvider.requestUpdate(context)
+    }
+
+    fun getWorkStop(): String? = prefs.getString("work_stop", null)?.takeIf { it.isNotBlank() }
+
+    fun setWorkStop(stop: String?) {
+        prefs.edit().putString("work_stop", stop?.trim().orEmpty()).apply()
+        SmilaBusWidgetProvider.requestUpdate(context)
+    }
+
+    // --- Recent Trip Planner History (last 4 unique trips) ---
+    fun getRecentTrips(): List<RecentTrip> {
+        val raw = prefs.getString("recent_trips", null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val f = o.optString("from", "").trim()
+                    val t = o.optString("to", "").trim()
+                    if (f.isNotEmpty() && t.isNotEmpty()) {
+                        add(RecentTrip(f, t))
+                    }
+                }
+            }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveRecentTrip(fromStop: String, toStop: String) {
+        val f = fromStop.trim()
+        val t = toStop.trim()
+        if (f.isEmpty() || t.isEmpty() || f.equals(t, ignoreCase = true)) return
+        val updated = buildList {
+            add(RecentTrip(f, t))
+            getRecentTrips().forEach { existing ->
+                if (!(existing.fromStop.equals(f, true) && existing.toStop.equals(t, true))) {
+                    add(existing)
+                }
+            }
+        }.take(4)
+
+        val arr = JSONArray()
+        updated.forEach { trip ->
+            arr.put(JSONObject().apply {
+                put("from", trip.fromStop)
+                put("to", trip.toStop)
+            })
+        }
+        prefs.edit().putString("recent_trips", arr.toString()).apply()
+    }
+
+    fun clearRecentTrips() {
+        prefs.edit().remove("recent_trips").apply()
+    }
+
+    // --- Time & Schedule Day helpers ---
     fun getCurrentMinutes(): Int {
         val c = Calendar.getInstance()
         return c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
@@ -260,12 +324,17 @@ class BusRepository(private val context: Context) {
         return null
     }
 
-    fun noteMatchesToday(note: String?): Boolean {
+    fun noteMatchesToday(note: String?): Boolean = noteMatchesDay(note, ScheduleDay.TODAY)
+
+    fun noteMatchesDay(note: String?, day: ScheduleDay): Boolean {
         if (note == null) return true
         val low = note.lowercase()
-        val c = Calendar.getInstance()
-        // Day of week: Sunday = 1, Monday = 2, Tuesday = 3, ... Saturday = 7
-        val dow = c.get(Calendar.DAY_OF_WEEK)
+        val dow = when (day) {
+            ScheduleDay.TODAY -> Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
+            ScheduleDay.TOMORROW -> Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, 1) }.get(Calendar.DAY_OF_WEEK)
+            ScheduleDay.WEEKDAYS -> Calendar.TUESDAY
+            ScheduleDay.WEEKEND -> Calendar.SATURDAY
+        }
         val isWeekend = (dow == Calendar.SATURDAY || dow == Calendar.SUNDAY)
         val isWeekday = !isWeekend
 
@@ -308,19 +377,46 @@ class BusRepository(private val context: Context) {
         return "%02d:%02d".format(h, min)
     }
 
-    fun findNextDeparture(bus: BusRoute): NextDepartureInfo? {
-        val cur = getCurrentMinutes()
+    fun findLastDepartureForDay(bus: BusRoute, day: ScheduleDay = ScheduleDay.TODAY): Int? {
+        var maxMin: Int? = null
+        bus.directionRoutes?.let { dr ->
+            listOfNotNull(dr.forward, dr.backward).forEach { dir ->
+                dir.departureTimes.forEach { depStr ->
+                    val base = parseTimeStr(depStr) ?: return@forEach
+                    if (!noteMatchesDay(extractDayNote(depStr), day)) return@forEach
+                    if (maxMin == null || base > maxMin!!) maxMin = base
+                }
+            }
+        }
+        for (route in bus.routes) {
+            for (stop in route.stops) {
+                for (timeStr in stop.times) {
+                    val t = parseTimeStr(timeStr) ?: continue
+                    if (!noteMatchesDay(extractDayNote(timeStr), day)) continue
+                    if (maxMin == null || t > maxMin!!) maxMin = t
+                }
+            }
+        }
+        return maxMin
+    }
+
+    fun findNextDeparture(bus: BusRoute, day: ScheduleDay = ScheduleDay.TODAY): NextDepartureInfo? {
+        val cur = if (day == ScheduleDay.TODAY) getCurrentMinutes() else 0
         var bestMinutes: Int? = null
-        var bestTimeStr: String = ""
-        var bestStop: String = ""
+        var bestTimeStr = ""
+        var bestStop = ""
         var bestNote: String? = null
+        var lastMinutes: Int? = null
 
         for (route in bus.routes) {
             for (stop in route.stops) {
                 for (timeStr in stop.times) {
                     val t = parseTimeStr(timeStr) ?: continue
                     val note = extractDayNote(timeStr)
-                    if (!noteMatchesToday(note)) continue
+                    if (!noteMatchesDay(note, day)) continue
+                    if (lastMinutes == null || t > lastMinutes) {
+                        lastMinutes = t
+                    }
                     if (t >= cur && (bestMinutes == null || t < bestMinutes)) {
                         bestMinutes = t
                         bestTimeStr = timeStr.split(" ")[0]
@@ -331,15 +427,141 @@ class BusRepository(private val context: Context) {
             }
         }
 
-        return bestMinutes?.let {
+        // Fallback to directionRoutes if bus.routes was empty
+        if (bestMinutes == null) {
+            val dr = bus.directionRoutes
+            if (dr != null) {
+                for (dir in listOfNotNull(dr.forward, dr.backward)) {
+                    val firstStopName = dir.stops.firstOrNull()?.name ?: dir.name
+                    for (depStr in dir.departureTimes) {
+                        val t = parseTimeStr(depStr) ?: continue
+                        val note = extractDayNote(depStr)
+                        if (!noteMatchesDay(note, day)) continue
+                        val curLast = lastMinutes
+                        if (curLast == null || t > curLast) {
+                            lastMinutes = t
+                        }
+                        val curBest = bestMinutes
+                        if (t >= cur && (curBest == null || t < curBest)) {
+                            bestMinutes = t
+                            bestTimeStr = minToHHMM(t)
+                            bestStop = firstStopName
+                            bestNote = note
+                        }
+                    }
+                }
+            }
+        }
+
+        return bestMinutes?.let { best ->
+            val lastMin = lastMinutes
+            val isLast = lastMin != null && best >= lastMin
+            val untilLast = if (day == ScheduleDay.TODAY && lastMin != null) (lastMin - cur).coerceAtLeast(0) else null
             NextDepartureInfo(
-                minutes = it,
+                minutes = best,
                 timeFormatted = bestTimeStr,
                 stopName = bestStop,
-                diffMinutes = it - cur,
-                note = bestNote
+                diffMinutes = if (day == ScheduleDay.TODAY) best - cur else best,
+                note = bestNote,
+                isLastTrip = isLast,
+                lastDepartureFormatted = lastMin?.let { minToHHMM(it) },
+                minutesUntilLast = untilLast
             )
         }
+    }
+
+    /**
+     * Finds the next upcoming bus departures from a specific commuter stop (Home / Work) across all routes.
+     */
+    fun findUpcomingDeparturesForStop(
+        stopName: String,
+        day: ScheduleDay = ScheduleDay.TODAY,
+        limit: Int = 4
+    ): List<StopDepartureItem> {
+        val target = normalizeStop(stopName)
+        if (target.isEmpty()) return emptyList()
+
+        val now = if (day == ScheduleDay.TODAY) getCurrentMinutes() else 0
+        val items = mutableListOf<StopDepartureItem>()
+        val seen = mutableSetOf<String>()
+
+        for (bus in getBusRoutes()) {
+            // 1. directionRoutes
+            var matchedInDir = false
+            bus.directionRoutes?.let { dr ->
+                listOfNotNull(dr.forward, dr.backward).forEach { dir ->
+                    val stop = dir.stops.firstOrNull {
+                        val ns = normalizeStop(it.name)
+                        ns.contains(target) || target.contains(ns)
+                    } ?: return@forEach
+
+                    matchedInDir = true
+                    val validTimes = dir.departureTimes.mapNotNull { depStr ->
+                        val base = parseTimeStr(depStr) ?: return@mapNotNull null
+                        val note = extractDayNote(depStr)
+                        if (!noteMatchesDay(note, day)) return@mapNotNull null
+                        Pair(base + stop.offsetMin, note)
+                    }
+                    val lastForDir = validTimes.maxOfOrNull { it.first }
+                    val nextForDir = validTimes.filter { it.first >= now }.minByOrNull { it.first }
+                    if (nextForDir != null) {
+                        val key = "${bus.number}|${nextForDir.first}|${dir.name}"
+                        if (seen.add(key)) {
+                            items.add(
+                                StopDepartureItem(
+                                    bus = bus,
+                                    directionName = dir.name,
+                                    stopName = stop.name,
+                                    timeFormatted = minToHHMM(nextForDir.first),
+                                    departureMinutes = nextForDir.first,
+                                    diffMinutes = nextForDir.first - now,
+                                    isLastTrip = lastForDir != null && nextForDir.first >= lastForDir,
+                                    note = nextForDir.second
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 2. routes fallback
+            if (!matchedInDir) {
+                for (route in bus.routes) {
+                    val stop = route.stops.firstOrNull {
+                        val ns = normalizeStop(it.name)
+                        ns.contains(target) || target.contains(ns)
+                    } ?: continue
+
+                    val validTimes = stop.times.mapNotNull { timeStr ->
+                        val m = parseTimeStr(timeStr) ?: return@mapNotNull null
+                        val note = extractDayNote(timeStr)
+                        if (!noteMatchesDay(note, day)) return@mapNotNull null
+                        Pair(m, note)
+                    }
+                    val lastForDir = validTimes.maxOfOrNull { it.first }
+                    val nextForDir = validTimes.filter { it.first >= now }.minByOrNull { it.first }
+                    if (nextForDir != null) {
+                        val key = "${bus.number}|${nextForDir.first}|${route.direction}"
+                        if (seen.add(key)) {
+                            items.add(
+                                StopDepartureItem(
+                                    bus = bus,
+                                    directionName = route.direction,
+                                    stopName = stop.name,
+                                    timeFormatted = minToHHMM(nextForDir.first),
+                                    departureMinutes = nextForDir.first,
+                                    diffMinutes = nextForDir.first - now,
+                                    isLastTrip = lastForDir != null && nextForDir.first >= lastForDir,
+                                    note = nextForDir.second
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        return items.sortedBy { it.departureMinutes }.take(limit)
     }
 
     fun getAllStopNames(): List<String> {
@@ -366,10 +588,14 @@ class BusRepository(private val context: Context) {
             .trim()
     }
 
-    fun planTrip(fromName: String, toName: String): List<TripPlanResult> {
+    fun planTrip(
+        fromName: String,
+        toName: String,
+        day: ScheduleDay = ScheduleDay.TODAY
+    ): List<TripPlanResult> {
         val nf = normalizeStop(fromName)
         val nt = normalizeStop(toName)
-        val now = getCurrentMinutes()
+        val now = if (day == ScheduleDay.TODAY) getCurrentMinutes() else 0
         val results = mutableListOf<TripPlanResult>()
         val seen = mutableSetOf<String>()
 
@@ -408,7 +634,7 @@ class BusRepository(private val context: Context) {
                                         rideMin = ride,
                                         note = note,
                                         diff = boardMin - now,
-                                        today = noteMatchesToday(note),
+                                        today = noteMatchesDay(note, day),
                                         bus = bus
                                     )
                                 )
@@ -468,7 +694,7 @@ class BusRepository(private val context: Context) {
                                     rideMin = ride,
                                     note = note,
                                     diff = bMin - now,
-                                    today = noteMatchesToday(note),
+                                    today = noteMatchesDay(note, day),
                                     bus = bus
                                 )
                             )
@@ -478,14 +704,14 @@ class BusRepository(private val context: Context) {
             }
         }
 
-        // Sort: first upcoming today, then past today, then other days
+        // Sort: first upcoming on selected day, then past on selected day, then other days
         results.sortWith { a, b ->
-            val aUpcomingToday = a.today && a.diff >= 0
-            val bUpcomingToday = b.today && b.diff >= 0
+            val aUpcoming = a.today && a.diff >= 0
+            val bUpcoming = b.today && b.diff >= 0
             when {
-                aUpcomingToday && !bUpcomingToday -> -1
-                !aUpcomingToday && bUpcomingToday -> 1
-                aUpcomingToday && bUpcomingToday -> a.diff.compareTo(b.diff)
+                aUpcoming && !bUpcoming -> -1
+                !aUpcoming && bUpcoming -> 1
+                aUpcoming && bUpcoming -> a.diff.compareTo(b.diff)
                 a.today && !b.today -> -1
                 !a.today && b.today -> 1
                 else -> a.boardMin.compareTo(b.boardMin)

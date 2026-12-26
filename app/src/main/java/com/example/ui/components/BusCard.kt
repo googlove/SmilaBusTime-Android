@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.models.BusRoute
 import com.example.data.models.NextDepartureInfo
 import com.example.ui.theme.AccentGold
+import com.example.ui.theme.AlertRose
 import com.example.ui.theme.BusBluePrimary
 import com.example.ui.theme.LocalGlassPalette
 
@@ -210,6 +211,25 @@ fun BusCard(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    val showLastWarning = nextDeparture.isLastTrip ||
+                        (nextDeparture.minutesUntilLast != null && nextDeparture.minutesUntilLast in 0..60)
+                    if (showLastWarning) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = AlertRose.copy(alpha = 0.18f)
+                        ) {
+                            Text(
+                                text = if (nextDeparture.isLastTrip) "Останній" else "Ост. о ${nextDeparture.lastDepartureFormatted}",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (glass.isDark) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
                             )
                         }
                     }
