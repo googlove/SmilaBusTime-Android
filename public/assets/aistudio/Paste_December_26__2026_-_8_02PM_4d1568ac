@@ -1,0 +1,216 @@
+2m 4s
+Run ./gradlew assembleDebug
+Downloading https://services.gradle.org/distributions/gradle-9.3.1-bin.zip
+.............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%.............100%
+Welcome to Gradle 9.3.1!
+Here are the highlights of this release:
+ - Test reporting improvements
+ - Error and warning improvements
+ - Build authoring improvements
+For more details see https://docs.gradle.org/9.3.1/release-notes.html
+Starting a Gradle Daemon (subsequent builds will be faster)
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig
+> Task :app:generateDebugResources
+> Task :app:packageDebugResources
+> Task :app:processDebugNavigationResources
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:javaPreCompileDebug
+> Task :app:parseDebugLocalResources
+> Task :app:mergeDebugAssets
+> Task :app:desugarDebugFileDependencies
+> Task :app:compressDebugAssets
+> Task :app:generateDebugRFile
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :app:processDebugMainManifest
+> Task :app:mergeDebugResources
+> Task :app:processDebugManifest
+> Task :app:checkDebugDuplicateClasses
+> Task :app:processDebugManifestForPackage
+> Task :app:processDebugResources
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:4:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:5:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:25:48 Unresolved reference 'FirebaseFirestoreException'.
+> Task :app:compileDebugKotlin
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:30:9 Unresolved reference 'FirebaseAuth'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:35:41 Unresolved reference 'providerData'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:35:61 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:37:40 Unresolved reference 'providerId'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:38:35 Unresolved reference 'email'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:40:10 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:43:36 Unresolved reference 'uid'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:44:35 Unresolved reference 'email'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:45:43 Unresolved reference 'isEmailVerified'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/FirestoreErrorHandler.kt:46:38 Unresolved reference 'tenantId'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:7:17 Unresolved reference 'credentials'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:8:17 Unresolved reference 'credentials'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:9:17 Unresolved reference 'credentials'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:10:17 Unresolved reference 'credentials'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:11:17 Unresolved reference 'credentials'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:13:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:14:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:15:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:16:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:17:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:18:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:19:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:20:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:21:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:29:27 Unresolved reference 'tasks'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:38:5 Unresolved reference 'FirebaseAuth'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:38:40 Unresolved reference 'FirebaseUser'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:38:57 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:38:57 Not enough information to infer type argument for 'T'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:39:20 Unresolved reference 'FirebaseAuth'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:39:53 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:40:22 Unresolved reference 'currentUser'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:42:5 Unresolved reference 'addAuthStateListener'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:43:18 Unresolved reference 'removeAuthStateListener'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:51:24 Unresolved reference 'CredentialManager'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:56:9 Unresolved reference 'Firebase'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:65:36 Unresolved reference 'default_web_client_id'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:70:26 Unresolved reference 'GetGoogleIdOption'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:75:19 Unresolved reference 'GetCredentialRequest'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:81:42 Unresolved reference 'getCredential'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:82:25 Unresolved reference 'CustomCredential'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:82:50 Unresolved reference 'type'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:82:58 Unresolved reference 'TYPE_GOOGLE_ID_TOKEN_CREDENTIAL'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:83:29 Unresolved reference 'GoogleIdTokenCredential'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:83:69 Unresolved reference 'data'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:84:17 Unresolved reference 'Firebase'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:84:52 Unresolved reference 'GoogleAuthProvider'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:102:24 Unresolved reference 'CredentialManager'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:113:36 Unresolved reference 'default_web_client_id'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:119:24 Unresolved reference 'GetSignInWithGoogleOption'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:120:19 Unresolved reference 'GetCredentialRequest'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:126:42 Unresolved reference 'getCredential'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:127:25 Unresolved reference 'CustomCredential'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:127:50 Unresolved reference 'type'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:127:58 Unresolved reference 'TYPE_GOOGLE_ID_TOKEN_CREDENTIAL'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:128:29 Unresolved reference 'GoogleIdTokenCredential'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:128:69 Unresolved reference 'data'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:129:17 Unresolved reference 'Firebase'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:129:52 Unresolved reference 'GoogleAuthProvider'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:134:21 Unresolved reference 'GetCredentialCancellationException'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:135:76 Unresolved reference 'message'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:150:24 Unresolved reference 'CredentialManager'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:163:35 Unresolved reference 'clearCredentialState'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:163:56 Unresolved reference 'ClearCredentialStateRequest'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/firebase/GoogleAuthHelper.kt:167:17 Unresolved reference 'Firebase'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:4:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:5:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:6:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:7:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:10:2 Unresolved reference 'IgnoreExtraProperties'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:12:6 Unresolved reference 'DocumentId'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:21:6 Unresolved reference 'ServerTimestamp'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:21:37 Unresolved reference 'Timestamp'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:22:6 Unresolved reference 'ServerTimestamp'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/models/LiveBusLocation.kt:22:37 Unresolved reference 'Timestamp'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:9:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:10:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:11:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:12:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:13:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:14:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:15:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:16:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:23:27 Unresolved reference 'tasks'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:26:21 Unresolved reference 'FirebaseFirestore'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:27:23 Unresolved reference 'FirebaseAuth'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:27:38 Unresolved reference 'Firebase'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:29:37 There's a cycle in the delegation calls chain.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:30:9 Unresolved reference 'FirebaseFirestore'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:36:24 Unresolved reference 'currentUser'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:40:16 Return type mismatch: expected 'String', actual 'Any'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:52:16 Unresolved reference 'collection'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:56:18 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:56:24 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:57:30 Unresolved reference 'toObjects'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:59:25 Unresolved reference 'DocumentSnapshot'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:64:26 None of the following candidates is applicable:
+fun <R> Sequence<*>.filterIsInstance(klass: Class<R>): Sequence<R>
+fun <reified R> Sequence<*>.filterIsInstance(): Sequence<R>
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:64:43 Unresolved reference 'FirebaseFirestoreException'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:68:56 Unresolved reference 'currentUser'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:87:48 Unresolved reference 'currentUser'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:95:29 Unresolved reference 'collection'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:98:45 Unresolved reference 'await'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:105:36 Unresolved reference 'FieldValue'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:113:52 Unresolved reference 'FieldValue'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:126:36 Unresolved reference 'FieldValue'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:127:36 Unresolved reference 'FieldValue'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:129:43 Unresolved reference 'await'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:144:48 Unresolved reference 'currentUser'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/data/repository/LiveBusRepository.kt:147:29 Unresolved reference 'collection'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:50:17 Unresolved reference 'credentials'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:73:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:74:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:75:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:76:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:77:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:78:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:79:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:94:18 Unresolved reference 'FirebaseUser'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:106:25 Unresolved reference 'uid'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:125:29 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:125:49 Unresolved reference 'CredentialManager'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:226:18 Unresolved reference 'FirebaseUser'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:234:29 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:234:49 Unresolved reference 'CredentialManager'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:237:27 Unresolved reference 'uid'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:244:26 Unresolved reference 'FirebaseFirestore'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:245:69 Unresolved reference 'uid'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:260:42 Unresolved reference 'displayName'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:261:21 Unresolved reference 'displayName'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:267:31 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:268:9 Unresolved reference 'LocationServices'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:300:37 Unresolved reference 'LocationCallback'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:301:17 'onLocationResult' overrides nothing.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:301:55 Unresolved reference 'LocationResult'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:302:38 Unresolved reference 'lastLocation'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:306:27 Unresolved reference 'LocationRequest'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:306:51 Unresolved reference 'Priority'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:311:37 Unresolved reference 'lastLocation'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:311:73 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:313:55 Unresolved reference 'latitude'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:313:69 Unresolved reference 'longitude'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:316:37 Unresolved reference 'requestLocationUpdates'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:322:37 Unresolved reference 'removeLocationUpdates'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:340:56 Unresolved reference 'uid'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:344:72 Unresolved reference 'toDate'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:356:63 Unresolved reference 'uid'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:433:41 Unresolved reference 'uid'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/screens/LiveMapScreen.kt:933:91 Unresolved reference 'toDate'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:9:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:10:12 Unresolved reference 'google'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:34:31 Cannot infer type for this parameter. Specify it explicitly.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:34:31 Not enough information to infer type argument for 'R'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:34:52 Not enough information to infer type argument for 'K'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:34:52 Not enough information to infer type argument for 'K'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:34:84 Unresolved reference 'Timestamp'.
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:39:18 None of the following candidates is applicable:
+fun <R> Sequence<*>.filterIsInstance(klass: Class<R>): Sequence<R>
+fun <reified R> Sequence<*>.filterIsInstance(): Sequence<R>
+e: file:///home/runner/work/SmilaBusTime-Android/SmilaBusTime-Android/app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt:39:35 Unresolved reference 'FirebaseFirestoreException'.
+> Task :app:compileDebugKotlin FAILED
+> Task :app:mergeExtDexDebug
+23 actionable tasks: 23 executed
+FAILURE: Build failed with an exception.
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+BUILD FAILED in 2m 1s
+Error: Process completed with exit code 1.

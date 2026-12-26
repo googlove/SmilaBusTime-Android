@@ -19,6 +19,15 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
+      - name: Очищення застарілих файлів Firebase/LiveMap
+        run: |
+          rm -rf app/src/main/java/com/example/data/firebase \
+                 app/src/main/java/com/example/data/models/LiveBusLocation.kt \
+                 app/src/main/java/com/example/data/repository/LiveBusRepository.kt \
+                 app/src/main/java/com/example/ui/screens/LiveMapScreen.kt \
+                 app/src/main/java/com/example/ui/viewmodel/LiveMapViewModel.kt \
+                 app/src/main/assets/live_map.html
+
       - name: Надання прав на запуск Gradle
         run: chmod +x gradlew
 
