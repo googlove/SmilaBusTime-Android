@@ -13,14 +13,20 @@ jobs:
       - name: Завантаження коду
         uses: actions/checkout@v4
 
-      - name: Налаштування Java (JDK 17)
+      - name: Налаштування Java (JDK 21)
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
 
       - name: Надання прав на запуск Gradle
         run: chmod +x gradlew
+
+      - name: Підготовка debug.keystore
+        run: |
+          if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
 
       - name: Збірка Debug APK
         run: ./gradlew assembleDebug
