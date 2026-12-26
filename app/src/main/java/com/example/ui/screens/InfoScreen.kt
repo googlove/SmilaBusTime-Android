@@ -399,7 +399,7 @@ fun InfoScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = "SmilaBusTime містить перевірений розклад міських і приміських автобусів Сміли та живу карту пасажирів у реальному часі.",
+                        text = "SmilaBusTime містить перевірений розклад міських і приміських автобусів Сміли, електронне табло зупинок, планувальник поїздок та push-нагадування. Працює повністю автономно.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

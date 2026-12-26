@@ -4,15 +4,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.DepartureBoard
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.outlined.DepartureBoard
 import androidx.compose.material.icons.outlined.DirectionsBus
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.Map
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,16 +23,14 @@ import com.example.ui.components.LiquidGlassBackground
 import com.example.ui.components.LiquidGlassBottomBar
 import com.example.ui.components.LiquidGlassNavRail
 import com.example.ui.components.NavItemSpec
-import com.google.firebase.auth.FirebaseUser
 
 enum class MainTab {
-    ROUTES, MAP, PLANNER, INFO
+    ROUTES, BOARD, PLANNER, INFO
 }
 
 @Composable
 fun MainScreen(
     repository: BusRepository,
-    currentUser: FirebaseUser?,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
     modifier: Modifier = Modifier
@@ -51,11 +49,11 @@ fun MainScreen(
                 testTag = "tab_routes"
             ),
             NavItemSpec(
-                id = MainTab.MAP.name,
-                label = "Карта",
-                selectedIcon = Icons.Filled.Map,
-                unselectedIcon = Icons.Outlined.Map,
-                testTag = "tab_map"
+                id = MainTab.BOARD.name,
+                label = "Табло",
+                selectedIcon = Icons.Filled.DepartureBoard,
+                unselectedIcon = Icons.Outlined.DepartureBoard,
+                testTag = "tab_board"
             ),
             NavItemSpec(
                 id = MainTab.PLANNER.name,
@@ -168,10 +166,15 @@ fun MainScreen(
                                 }
                             }
 
-                            MainTab.MAP -> {
-                                LiveMapRoute(
-                                    currentUser = currentUser,
-                                    isDarkTheme = isDarkTheme,
+                            MainTab.BOARD -> {
+                                StopBoardScreen(
+                                    repository = repository,
+                                    onSelectBus = { bus ->
+                                        selectedBus = bus
+                                        if (isExpandedTablet) {
+                                            currentTab = MainTab.ROUTES
+                                        }
+                                    },
                                     isExpandedScreen = isExpandedTablet,
                                     contentBottomPadding = railContentBottomPadding,
                                     modifier = Modifier.fillMaxSize()
@@ -222,10 +225,10 @@ fun MainScreen(
                             )
                         }
 
-                        MainTab.MAP -> {
-                            LiveMapRoute(
-                                currentUser = currentUser,
-                                isDarkTheme = isDarkTheme,
+                        MainTab.BOARD -> {
+                            StopBoardScreen(
+                                repository = repository,
+                                onSelectBus = { selectedBus = it },
                                 isExpandedScreen = false,
                                 contentBottomPadding = floatingBarClearance,
                                 modifier = Modifier.fillMaxSize()

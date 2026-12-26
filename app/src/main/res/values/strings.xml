@@ -2,18 +2,10 @@
 <resources>
     <string name="app_name">SmilaBusTime</string>
     <string name="tab_routes">Маршрути</string>
-    <string name="tab_map">Карта</string>
-    <string name="tab_planner">Маршрутизатор</string>
+    <string name="tab_board">Табло</string>
+    <string name="tab_planner">Поїздка</string>
     <string name="tab_info">Інфо</string>
     <string name="search_hint">Номер (3, 302) або зупинка…</string>
-    <string name="map_title">Жива карта автобусів</string>
-    <string name="map_bus_number_label">Номер автобуса</string>
-    <string name="map_bus_number_placeholder">Напр. 30 або 302</string>
-    <string name="map_start_sharing">Ділитися геоданими</string>
-    <string name="map_stop_sharing">Зупинити трансляцію</string>
-    <string name="map_sign_in_title">Жива карта пасажирів</string>
-    <string name="map_sign_in_subtitle">Увійдіть через Google, щоб бачити автобуси в реальному часі та ділитися геоданими маршруту</string>
-    <string name="sign_in_google">Увійти через Google</string>
     <string name="widget_name">SmilaBusTime — Найближчий рейс</string>
     <string name="widget_description">Показує найближчі автобуси з вашої зупинки або обраних маршрутів Сміли</string>
 </resources>

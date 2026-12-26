@@ -91,3 +91,15 @@ data class RecentTrip(
     val fromStop: String,
     val toStop: String
 )
+
+data class StopBoardEntry(
+    val bus: BusRoute,
+    val directionName: String,
+    val stopName: String,
+    val nextTimeFormatted: String?,
+    val nextMinutes: Int?,
+    val diffMinutes: Int?,
+    val followUpTimes: List<String>,
+    val isLastTrip: Boolean,
+    val totalTripsForDay: Int
+)

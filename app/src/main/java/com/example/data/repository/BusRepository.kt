@@ -251,6 +251,21 @@ class BusRepository(private val context: Context) {
         SmilaBusWidgetProvider.requestUpdate(context)
     }
 
+    // --- Favorite Stops for Departure Board ---
+    fun getFavoriteStops(): Set<String> {
+        return prefs.getStringSet("favorite_stops", emptySet())?.toSet() ?: emptySet()
+    }
+
+    fun toggleFavoriteStop(stopName: String): Boolean {
+        val clean = stopName.trim()
+        if (clean.isEmpty()) return false
+        val current = getFavoriteStops().toMutableSet()
+        val added = !current.contains(clean)
+        if (added) current.add(clean) else current.remove(clean)
+        prefs.edit().putStringSet("favorite_stops", current).apply()
+        return added
+    }
+
     // --- Recent Trip Planner History (last 4 unique trips) ---
     fun getRecentTrips(): List<RecentTrip> {
         val raw = prefs.getString("recent_trips", null) ?: return emptyList()
@@ -562,6 +577,109 @@ class BusRepository(private val context: Context) {
         }
 
         return items.sortedBy { it.departureMinutes }.take(limit)
+    }
+
+    /**
+     * Full electronic departure board for a stop: every bus route & direction passing through it,
+     * with its next departure, countdown, next 3 follow-up times, and last-trip indicator.
+     */
+    fun findBoardEntriesForStop(
+        stopName: String,
+        day: ScheduleDay = ScheduleDay.TODAY
+    ): List<StopBoardEntry> {
+        val target = normalizeStop(stopName)
+        if (target.isEmpty()) return emptyList()
+
+        val now = if (day == ScheduleDay.TODAY) getCurrentMinutes() else 0
+        val entries = mutableListOf<StopBoardEntry>()
+        val seen = mutableSetOf<String>()
+
+        for (bus in getBusRoutes()) {
+            var matchedInDir = false
+            val dr = bus.directionRoutes
+            if (dr != null) {
+                for (dir in listOfNotNull(dr.forward, dr.backward)) {
+                    val stop = dir.stops.firstOrNull {
+                        val ns = normalizeStop(it.name)
+                        ns.contains(target) || target.contains(ns)
+                    } ?: continue
+
+                    matchedInDir = true
+                    val validTimes = dir.departureTimes.mapNotNull { depStr ->
+                        val base = parseTimeStr(depStr) ?: return@mapNotNull null
+                        if (!noteMatchesDay(extractDayNote(depStr), day)) return@mapNotNull null
+                        base + stop.offsetMin
+                    }.distinct().sorted()
+
+                    if (validTimes.isEmpty()) continue
+                    val key = "${bus.number}|${dir.name}"
+                    if (!seen.add(key)) continue
+
+                    val upcoming = validTimes.filter { it >= now }
+                    val nextMin = upcoming.firstOrNull()
+                    val followUps = upcoming.drop(1).take(3).map { minToHHMM(it) }
+                    val lastMin = validTimes.last()
+
+                    entries.add(
+                        StopBoardEntry(
+                            bus = bus,
+                            directionName = dir.name,
+                            stopName = stop.name,
+                            nextTimeFormatted = nextMin?.let { minToHHMM(it) },
+                            nextMinutes = nextMin,
+                            diffMinutes = nextMin?.let { it - now },
+                            followUpTimes = followUps,
+                            isLastTrip = nextMin != null && nextMin >= lastMin,
+                            totalTripsForDay = validTimes.size
+                        )
+                    )
+                }
+            }
+
+            if (!matchedInDir) {
+                for (route in bus.routes) {
+                    val stop = route.stops.firstOrNull {
+                        val ns = normalizeStop(it.name)
+                        ns.contains(target) || target.contains(ns)
+                    } ?: continue
+
+                    val validTimes = stop.times.mapNotNull { timeStr ->
+                        val m = parseTimeStr(timeStr) ?: return@mapNotNull null
+                        if (!noteMatchesDay(extractDayNote(timeStr), day)) return@mapNotNull null
+                        m
+                    }.distinct().sorted()
+
+                    if (validTimes.isEmpty()) continue
+                    val key = "${bus.number}|${route.direction}"
+                    if (!seen.add(key)) continue
+
+                    val upcoming = validTimes.filter { it >= now }
+                    val nextMin = upcoming.firstOrNull()
+                    val followUps = upcoming.drop(1).take(3).map { minToHHMM(it) }
+                    val lastMin = validTimes.last()
+
+                    entries.add(
+                        StopBoardEntry(
+                            bus = bus,
+                            directionName = route.direction,
+                            stopName = stop.name,
+                            nextTimeFormatted = nextMin?.let { minToHHMM(it) },
+                            nextMinutes = nextMin,
+                            diffMinutes = nextMin?.let { it - now },
+                            followUpTimes = followUps,
+                            isLastTrip = nextMin != null && nextMin >= lastMin,
+                            totalTripsForDay = validTimes.size
+                        )
+                    )
+                }
+            }
+        }
+
+        return entries.sortedWith(
+            compareBy<StopBoardEntry> { it.nextMinutes == null }
+                .thenBy { it.nextMinutes ?: Int.MAX_VALUE }
+                .thenBy { it.bus.number.toIntOrNull() ?: Int.MAX_VALUE }
+        )
     }
 
     fun getAllStopNames(): List<String> {
